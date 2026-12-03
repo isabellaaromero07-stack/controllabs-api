@@ -1,10 +1,15 @@
 import { Router } from 'express';
 import { IncidentController } from '../controllers/incident.controller';
+import {
+  validateCreateIncidentPayload,
+  validateIncidentSearchQuery,
+  validateUpdateIncidentPayload
+} from '../middlewares/validateIncident.middleware';
 
 const router = Router();
 
-router.post('/', IncidentController.createIncident);
-router.get('/', IncidentController.getIncidents);
-router.patch('/:id', IncidentController.updateIncidentStatus);
+router.post('/', validateCreateIncidentPayload, IncidentController.createIncident);
+router.get('/', validateIncidentSearchQuery, IncidentController.getIncidents);
+router.patch('/:id', validateUpdateIncidentPayload, IncidentController.updateIncidentStatus);
 
 export default router;
