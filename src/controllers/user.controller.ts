@@ -1,46 +1,34 @@
 import { Request, Response } from 'express';
+import { userService } from '../container';
+import { ICreateUserDTO, IUpdateUserDTO } from '../dtos/user.dto';
 
 export class UserController {
-  public static getUsers = (req: Request, res: Response): void => {
-    // TODO: llamar al servicio y responder con el listado de usuarios.
-    res.status(501).json({
-      success: false,
-      message: 'El listado de usuarios todavía no está implementado.'
-    });
+  public static createUser = async (req: Request, res: Response): Promise<void> => {
+    const user = await userService.createUser(req.body as ICreateUserDTO);
+    res.status(201).json({ success: true, data: user });
   };
 
-  public static createUser = (req: Request, res: Response): void => {
-    // TODO: llamar al servicio con req.body y responder 201 con el usuario creado.
-    res.status(501).json({
-      success: false,
-      message: 'El registro de usuarios todavía no está implementado.'
-    });
+  public static getUsers = async (_req: Request, res: Response): Promise<void> => {
+    const users = await userService.getUsers();
+    res.status(200).json({ success: true, data: users });
   };
 
-  public static getUserById = (req: Request, res: Response): void => {
-    const { id } = req.params;
-    // TODO: pasar id al servicio y responder con el usuario encontrado.
-    res.status(501).json({
-      success: false,
-      message: `La consulta del usuario ${id} todavía no está implementada.`
-    });
+  public static getUserById = async (req: Request, res: Response): Promise<void> => {
+    const user = await userService.getUserDetail(req.params.id as string);
+    res.status(200).json({ success: true, data: user });
   };
 
-  public static updateUser = (req: Request, res: Response): void => {
-    const { id } = req.params;
-    // TODO: pasar id y los campos de req.body al servicio (rol, estado o contraseña).
-    res.status(501).json({
-      success: false,
-      message: `La actualización parcial del usuario ${id} todavía no está implementada.`
-    });
+  public static updateUser = async (req: Request, res: Response): Promise<void> => {
+    const user = await userService.updateUser(
+      req.params.id as string,
+      req.body as IUpdateUserDTO
+    );
+    res.status(200).json({ success: true, data: user });
   };
 
-  public static deleteUser = (req: Request, res: Response): void => {
-    const { id } = req.params;
-    // TODO: pasar id al servicio para desactivar el usuario (eliminación lógica).
-    res.status(501).json({
-      success: false,
-      message: `La eliminación lógica del usuario ${id} todavía no está implementada.`
-    });
+  // Eliminación lógica: desactiva al usuario, no borra el registro
+  public static deleteUser = async (req: Request, res: Response): Promise<void> => {
+    const user = await userService.deactivateUser(req.params.id as string);
+    res.status(200).json({ success: true, data: user });
   };
 }
