@@ -1,9 +1,10 @@
 import { prisma } from '../config/prisma';
+import { isUserRole } from '../auth/roles';
 import { ICreateUserDTO, IUpdateUserDTO } from '../dtos/user.dto';
 import { DomainError } from '../errors/domain.error';
-import { User, UserRepository } from './user.repository';
+import { AuthUser, AuthUserRepository, User, UserRepository } from './user.repository';
 
-export class PrismaUserRepository implements UserRepository {
+export class PrismaUserRepository implements UserRepository, AuthUserRepository {
   private validateUUID(id: string): void {
     const uuidRegex =
       /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -93,6 +94,29 @@ export class PrismaUserRepository implements UserRepository {
     });
 
     return user ? this.toUser(user) : null;
+  }
+
+  public async findAuthUserByEmail(email: string): Promise<AuthUser | null> {
+    const user = await prisma.user.findUnique({
+      where: { email }
+    });
+
+    if (!user) {
+      return null;
+    }
+
+    if (!isUserRole(user.rol)) {
+      throw new Error(`Rol de usuario no reconocido en la base de datos: ${user.rol}`);
+    }
+
+    return {
+      id: user.id,
+      email: user.email,
+      nombre: user.nombre,
+      rol: user.rol,
+      activo: user.activo,
+      passwordHash: user.passwordHash
+    };
   }
 
   private toUser(user: {
