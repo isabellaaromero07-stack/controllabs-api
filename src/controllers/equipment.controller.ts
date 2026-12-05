@@ -1,31 +1,33 @@
 import { Request, Response } from 'express';
+import { equipmentService } from '../container';
+import {
+  EquipmentStatus,
+  ICreateEquipmentDTO,
+  IUpdateEquipmentDTO
+} from '../dtos/equipment.dto';
 
 export class EquipmentController {
-  public static createEquipment = (req: Request, res: Response): void => {
-    // TODO: llamar al servicio con req.body (equipo y ambiente al que pertenece) y responder 201.
-    res.status(501).json({
-      success: false,
-      message: 'El registro de equipos todavía no está implementado.'
-    });
+  public static createEquipment = async (req: Request, res: Response): Promise<void> => {
+    const equipment = await equipmentService.createEquipment(
+      req.body as ICreateEquipmentDTO
+    );
+    res.status(201).json({ success: true, data: equipment });
   };
 
-  public static getEquipment = (req: Request, res: Response): void => {
-    const { roomId } = req.query;
-    // TODO: si llega roomId, filtrar por ese ambiente; si no, listar todos los equipos.
-    res.status(501).json({
-      success: false,
-      message: roomId
-        ? `El listado de equipos del ambiente ${roomId} todavía no está implementado.`
-        : 'El listado de equipos todavía no está implementado.'
+  // GET /equipment  y  GET /equipment?roomId=<UUID>&estado=OPERATIVO
+  public static getEquipment = async (req: Request, res: Response): Promise<void> => {
+    const equipment = await equipmentService.getEquipment({
+      roomId: req.query.roomId as string | undefined,
+      estado: req.query.estado as EquipmentStatus | undefined
     });
+    res.status(200).json({ success: true, data: equipment });
   };
 
-  public static updateEquipment = (req: Request, res: Response): void => {
-    const { id } = req.params;
-    // TODO: pasar id y los campos de req.body al servicio (estado técnico o ubicación).
-    res.status(501).json({
-      success: false,
-      message: `La actualización parcial del equipo ${id} todavía no está implementada.`
-    });
+  public static updateEquipment = async (req: Request, res: Response): Promise<void> => {
+    const equipment = await equipmentService.updateEquipment(
+      req.params.id as string,
+      req.body as IUpdateEquipmentDTO
+    );
+    res.status(200).json({ success: true, data: equipment });
   };
 }

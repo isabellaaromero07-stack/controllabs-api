@@ -1,28 +1,23 @@
 import { Request, Response } from 'express';
+import { roomService } from '../container';
+import { ICreateRoomDTO, IUpdateRoomDTO } from '../dtos/room.dto';
 
 export class RoomController {
-  public static getRooms = (req: Request, res: Response): void => {
-    // TODO: llamar al servicio y responder con el listado de ambientes.
-    res.status(501).json({
-      success: false,
-      message: 'El listado de ambientes todavía no está implementado.'
-    });
+  public static createRoom = async (req: Request, res: Response): Promise<void> => {
+    const room = await roomService.createRoom(req.body as ICreateRoomDTO);
+    res.status(201).json({ success: true, data: room });
   };
 
-  public static createRoom = (req: Request, res: Response): void => {
-    // TODO: llamar al servicio con req.body (nombre, bloque, capacidad) y responder 201.
-    res.status(501).json({
-      success: false,
-      message: 'El registro de ambientes todavía no está implementado.'
-    });
+  public static getRooms = async (_req: Request, res: Response): Promise<void> => {
+    const rooms = await roomService.getRooms();
+    res.status(200).json({ success: true, data: rooms });
   };
 
-  public static updateRoom = (req: Request, res: Response): void => {
-    const { id } = req.params;
-    // TODO: pasar id y los campos de req.body al servicio (capacidad o estado operativo).
-    res.status(501).json({
-      success: false,
-      message: `La actualización parcial del ambiente ${id} todavía no está implementada.`
-    });
+  public static updateRoom = async (req: Request, res: Response): Promise<void> => {
+    const room = await roomService.updateRoom(
+      req.params.id as string,
+      req.body as IUpdateRoomDTO
+    );
+    res.status(200).json({ success: true, data: room });
   };
 }
