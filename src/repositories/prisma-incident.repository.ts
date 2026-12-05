@@ -9,7 +9,22 @@ import {
 import { IncidentPriority, IncidentStatus } from '../dtos/incident.dto';
 
 export class PrismaIncidentRepository implements IncidentRepository {
+  private validateUUID(id: string, field: string): void {
+    const uuidRegex =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+    if (!uuidRegex.test(id)) {
+      throw new DomainError(
+        'VALIDATION_ERROR',
+        `El campo ${field} debe contener un UUID válido.`
+      );
+    }
+  }
+
   public async create(input: ICreateIncidentDTO): Promise<Incident> {
+    this.validateUUID(input.equipmentId, 'equipmentId');
+    this.validateUUID(input.reportedBy, 'reportedBy');
+
     try {
       const incident = await prisma.incident.create({
         data: {
@@ -41,6 +56,10 @@ export class PrismaIncidentRepository implements IncidentRepository {
   public async findAll(
     filters: IncidentFilters = {}
   ): Promise<Incident[]> {
+    if (filters.equipmentId) {
+      this.validateUUID(filters.equipmentId, 'equipmentId');
+    }
+
     const incidents = await prisma.incident.findMany({
       where: {
         ...(filters.estado && { estado: filters.estado }),

@@ -8,7 +8,21 @@ import {
 } from './equipment.repository';
 
 export class PrismaEquipmentRepository implements EquipmentRepository {
+  private validateUUID(id: string, field: string): void {
+    const uuidRegex =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+    if (!uuidRegex.test(id)) {
+      throw new DomainError(
+        'VALIDATION_ERROR',
+        `El campo ${field} debe contener un UUID válido.`
+      );
+    }
+  }
+
   public async create(input: ICreateEquipmentDTO): Promise<Equipment> {
+    this.validateUUID(input.roomId, 'roomId');
+
     try {
       const item = await prisma.equipment.create({
         data: {
@@ -52,6 +66,10 @@ export class PrismaEquipmentRepository implements EquipmentRepository {
   public async findAll(
     filters: EquipmentFilters = {}
   ): Promise<Equipment[]> {
+    if (filters.roomId) {
+      this.validateUUID(filters.roomId, 'roomId');
+    }
+
     const items = await prisma.equipment.findMany({
       where: {
         ...(filters.roomId && { roomId: filters.roomId }),
@@ -64,6 +82,8 @@ export class PrismaEquipmentRepository implements EquipmentRepository {
   }
 
   public async findById(id: string): Promise<Equipment | null> {
+    this.validateUUID(id, 'id');
+
     const item = await prisma.equipment.findUnique({
       where: { id }
     });
@@ -75,6 +95,12 @@ export class PrismaEquipmentRepository implements EquipmentRepository {
     id: string,
     input: IUpdateEquipmentDTO
   ): Promise<Equipment | null> {
+    this.validateUUID(id, 'id');
+
+    if (input.roomId !== undefined) {
+      this.validateUUID(input.roomId, 'roomId');
+    }
+
     const existingItem = await prisma.equipment.findUnique({
       where: { id }
     });

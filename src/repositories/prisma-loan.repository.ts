@@ -9,20 +9,56 @@ import {
 } from './loan.repository';
 
 export class PrismaLoanRepository implements LoanRepository {
-  public async create(input: ICreateLoanDTO): Promise<Loan> {
-    const loan = await prisma.loan.create({
-      data: {
-        roomId: input.roomId,
-        instructorId: input.instructorId,
-        guardaId: input.guardaId,
-        numeroPc: input.numeroPc
-      }
-    });
+  private validateUUID(id: string, field: string): void {
+    const uuidRegex =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
-    return this.toLoan(loan);
+    if (!uuidRegex.test(id)) {
+      throw new DomainError(
+        'VALIDATION_ERROR',
+        `El campo ${field} debe contener un UUID válido.`
+      );
+    }
+  }
+
+  public async create(input: ICreateLoanDTO): Promise<Loan> {
+    this.validateUUID(input.roomId, 'roomId');
+    this.validateUUID(input.instructorId, 'instructorId');
+    this.validateUUID(input.guardaId, 'guardaId');
+
+    try {
+      const loan = await prisma.loan.create({
+        data: {
+          roomId: input.roomId,
+          instructorId: input.instructorId,
+          guardaId: input.guardaId,
+          numeroPc: input.numeroPc
+        }
+      });
+
+      return this.toLoan(loan);
+    } catch (error: unknown) {
+      if (
+        typeof error === 'object' &&
+        error !== null &&
+        'code' in error &&
+        error.code === 'P2003'
+      ) {
+        throw new DomainError(
+          'NOT_FOUND',
+          'El ambiente, instructor o guarda indicado no existe.'
+        );
+      }
+
+      throw error;
+    }
   }
 
   public async findAll(filters: LoanFilters = {}): Promise<Loan[]> {
+    if (filters.roomId) {
+      this.validateUUID(filters.roomId, 'roomId');
+    }
+
     const loans = await prisma.loan.findMany({
       where: {
         ...(filters.roomId && { roomId: filters.roomId })

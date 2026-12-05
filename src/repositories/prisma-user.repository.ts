@@ -4,6 +4,18 @@ import { DomainError } from '../errors/domain.error';
 import { User, UserRepository } from './user.repository';
 
 export class PrismaUserRepository implements UserRepository {
+  private validateUUID(id: string): void {
+    const uuidRegex =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+    if (!uuidRegex.test(id)) {
+      throw new DomainError(
+        'VALIDATION_ERROR',
+        'El ID del usuario debe ser un UUID válido.'
+      );
+    }
+  }
+
   public async create(input: ICreateUserDTO): Promise<User> {
     try {
       const user = await prisma.user.create({
@@ -41,6 +53,8 @@ export class PrismaUserRepository implements UserRepository {
   }
 
   public async findById(id: string): Promise<User | null> {
+    this.validateUUID(id);
+
     const user = await prisma.user.findUnique({
       where: { id }
     });
@@ -52,6 +66,8 @@ export class PrismaUserRepository implements UserRepository {
     id: string,
     input: IUpdateUserDTO
   ): Promise<User | null> {
+    this.validateUUID(id);
+
     const user = await prisma.user.findUnique({
       where: { id }
     });
@@ -69,6 +85,14 @@ export class PrismaUserRepository implements UserRepository {
     });
 
     return this.toUser(updated);
+  }
+
+  public async findByEmail(email: string): Promise<User | null> {
+    const user = await prisma.user.findUnique({
+      where: { email }
+    });
+
+    return user ? this.toUser(user) : null;
   }
 
   private toUser(user: {

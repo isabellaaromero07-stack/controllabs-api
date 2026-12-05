@@ -4,6 +4,18 @@ import { DomainError } from '../errors/domain.error';
 import { Room, RoomRepository } from './room.repository';
 
 export class PrismaRoomRepository implements RoomRepository {
+  private validateUUID(id: string): void {
+    const uuidRegex =
+      /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+
+    if (!uuidRegex.test(id)) {
+      throw new DomainError(
+        'VALIDATION_ERROR',
+        'El ID del ambiente debe ser un UUID válido.'
+      );
+    }
+  }
+
   public async create(input: ICreateRoomDTO): Promise<Room> {
     try {
       const room = await prisma.room.create({
@@ -41,6 +53,8 @@ export class PrismaRoomRepository implements RoomRepository {
   }
 
   public async findById(id: string): Promise<Room | null> {
+    this.validateUUID(id);
+
     const room = await prisma.room.findUnique({
       where: { id }
     });
@@ -52,6 +66,8 @@ export class PrismaRoomRepository implements RoomRepository {
     id: string,
     input: IUpdateRoomDTO
   ): Promise<Room | null> {
+    this.validateUUID(id);
+
     const existingRoom = await prisma.room.findUnique({
       where: { id }
     });
