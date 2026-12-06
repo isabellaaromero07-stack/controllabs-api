@@ -32,20 +32,19 @@ export const authenticate = (
 
     req.user = user;
     next();
-  } catch (error) {
+    } catch (error) {
+    // Un token mal formado (firma alterada o JSON roto) también es un 401, no un error del servidor
     if (
       error instanceof JsonWebTokenError ||
       error instanceof TokenExpiredError ||
-      error instanceof NotBeforeError
+      error instanceof NotBeforeError ||
+      error instanceof SyntaxError
     ) {
-      res.status(401).json({
-        success: false,
-        error: 'El token no es válido o ha expirado.'
-      });
+      res.status(401).json({ success: false, error: 'El token no es válido o ha expirado.' });
       return;
     }
-
     next(error);
+  
   }
 };
 
