@@ -5,7 +5,7 @@ import { isUserRole } from './roles';
 const ISSUER = 'controllabs-api';
 const AUDIENCE = 'controllabs-client';
 
-const TOKEN_LIFETIME_MINUTES = 15;
+const TOKEN_LIFETIME_MINUTES = 30;
 const TOKEN_LIFETIME_SECONDS = Math.round(TOKEN_LIFETIME_MINUTES * 60);
 
 const getJwtSecret = (): string => {
