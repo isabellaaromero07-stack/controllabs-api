@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { RoomController } from '../controllers/room.controller';
+import { authenticate, authorize } from '../middlewares/auth.middleware';
 import {
   validateCreateRoomPayload,
   validateUpdateRoomPayload
@@ -7,8 +8,10 @@ import {
 
 const router = Router();
 
-router.get('/', RoomController.getRooms);
-router.post('/', validateCreateRoomPayload, RoomController.createRoom);
-router.patch('/:id', validateUpdateRoomPayload, RoomController.updateRoom);
+router.use(authenticate);
+
+router.get('/', authorize('ADMIN', 'GUARDA', 'INSTRUCTOR'), RoomController.getRooms);
+router.post('/', authorize('ADMIN'), validateCreateRoomPayload, RoomController.createRoom);
+router.patch('/:id', authorize('ADMIN'), validateUpdateRoomPayload, RoomController.updateRoom);
 
 export default router;
