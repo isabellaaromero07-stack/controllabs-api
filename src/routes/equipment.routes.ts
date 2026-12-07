@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { EquipmentController } from '../controllers/equipment.controller';
+import { authenticate, authorize } from '../middlewares/auth.middleware';
 import {
   validateCreateEquipmentPayload,
   validateEquipmentSearchQuery,
@@ -8,8 +9,10 @@ import {
 
 const router = Router();
 
-router.post('/', validateCreateEquipmentPayload, EquipmentController.createEquipment);
-router.get('/', validateEquipmentSearchQuery, EquipmentController.getEquipment);
-router.patch('/:id', validateUpdateEquipmentPayload, EquipmentController.updateEquipment);
+router.use(authenticate);
+
+router.post('/', authorize('ADMIN'), validateCreateEquipmentPayload, EquipmentController.createEquipment);
+router.get('/', authorize('ADMIN', 'GUARDA', 'INSTRUCTOR'), validateEquipmentSearchQuery, EquipmentController.getEquipment);
+router.patch('/:id', authorize('ADMIN', 'GUARDA'), validateUpdateEquipmentPayload, EquipmentController.updateEquipment);
 
 export default router;
